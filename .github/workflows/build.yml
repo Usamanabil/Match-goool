@@ -1,0 +1,73 @@
+
+          cat << 'EOF' > app/src/main/java/com/matchgoool/tv/MainActivity.kt
+          package com.matchgoool.tv
+
+          import android.content.Intent
+          import android.net.Uri
+          import android.os.Bundle
+          import android.provider.Settings
+          import android.widget.Button
+          import android.widget.LinearLayout
+          import android.widget.TextView
+          import android.widget.Toast
+          import androidx.appcompat.app.AppCompatActivity
+          import android.graphics.Color
+          import android.view.Gravity
+
+          class MainActivity : AppCompatActivity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+
+                  val layout = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      gravity = Gravity.CENTER
+                      setBackgroundColor(Color.parseColor("#0F172A"))
+                      setPadding(48, 48, 48, 48)
+                  }
+
+                  val title = TextView(this).apply {
+                      text = "Match Goool - إشعارات المباريات"
+                      textSize = 26f
+                      setTextColor(Color.WHITE)
+                      gravity = Gravity.CENTER
+                  }
+
+                  val subtitle = TextView(this).apply {
+                      text = "متوافق مع StarNet Twin 5000 AI"
+                      textSize = 16f
+                      setTextColor(Color.parseColor("#94A3B8"))
+                      setPadding(0, 16, 0, 48)
+                  }
+
+                  val permBtn = Button(this).apply {
+                      text = "1. تفعيل إذن الظهور فوق القنوات"
+                      isFocusable = true
+                      setOnClickListener {
+                          if (!Settings.canDrawOverlays(this@MainActivity)) {
+                              val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+                              startActivity(intent)
+                          } else {
+                              Toast.makeText(this@MainActivity, "الإذن مفعل بالفعل!", Toast.LENGTH_SHORT).show()
+                          }
+                      }
+                  }
+
+                  layout.addView(title)
+                  layout.addView(subtitle)
+                  layout.addView(permBtn)
+                  setContentView(layout)
+              }
+          }
+          EOF
+
+      - name: Initialize Gradle Wrapper
+        run: gradle wrapper --gradle-version 8.5
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MatchGoool-v1-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
